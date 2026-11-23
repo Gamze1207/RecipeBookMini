@@ -2,6 +2,7 @@
 using RecipeBookMini.Data;
 using RecipeBookMini.Data.Entities;
 using RecipeBookMini.Data.Enums;
+using RecipeBookMini.Services.DTOs.Recipes;
 using RecipeBookMini.Services.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -54,25 +55,36 @@ namespace RecipeBookMini.Services
             await _db.SaveChangesAsync();
         }
 
-        public async Task<List<Recipe>> GetAllAsync(string searchTerm = null, CategoryType? categoryFilter = null)
+        public async Task<List<RecipeListDto>> GetAllAsync(string? searchTerm = null, CategoryType? categoryFilter = null)
         {
             var query = _db.Recipes
-                .Include(r => r.Category)
-                .Include(r => r.Ingredients)
-                .Include(r => r.Reviews)
+                .AsNoTracking()
                 .AsQueryable();
 
-            if (!string.IsNullOrEmpty(searchTerm))
+            if (!string.IsNullOrWhiteSpace(searchTerm))
             {
                 query = query.Where(r => r.Name.Contains(searchTerm));
             }
 
             if (categoryFilter.HasValue)
             {
-                query = query.Where(r => r.Category.Type == categoryFilter.Value || r.CategoryTypes.Contains(categoryFilter.Value));
+                query = query.Where(r =>
+                    (r.Category != null && r.Category.Type == categoryFilter.Value) ||
+                    r.CategoryTypes.Contains(categoryFilter.Value));
             }
 
-            return await query.OrderBy(r => r.Name).ToListAsync();
+            return await query
+                .OrderBy(r => r.Name)
+                .Select(r => new RecipeListDto
+                {
+                    RecipeId = r.RecipeId,
+                    Name = r.Name,
+                    CategoryName = r.Category != null ? r.Category.Name : string.Empty,
+                    PreparationTimeMinutes = r.PreparationTimeMinutes,
+                    Ingredients = r.Ingredients.Select(i => i.Name).ToList(),
+                    CategoryTypes = r.CategoryTypes.Select(ct => ct.ToString()).ToList()
+                })
+                .ToListAsync();
         }
 
         public async Task<List<Category>> GetAllCategoriesAsync()
