@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using RecipeBookMini.Data.Enums;
 using RecipeBookMini.Services.Interfaces;
 
@@ -39,6 +40,7 @@ namespace RecipeBookMini.Controllers
 
             if (!ModelState.IsValid)
             {
+                ViewBag.Categories = await _recipeService.GetAllCategoriesAsync();
                 return View();
             }
 

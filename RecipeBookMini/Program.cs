@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using RecipeBookMini.Data;
+using RecipeBookMini.Data.Entities;
+using RecipeBookMini.Data.Enums;
 using RecipeBookMini.Services;
 using RecipeBookMini.Services.Interfaces;
 
@@ -7,7 +9,7 @@ namespace RecipeBookMini
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -47,7 +49,34 @@ namespace RecipeBookMini
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
 
-            app.Run();
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+                var db = services.GetRequiredService<RecipeDbContext>();
+                await db.Database.MigrateAsync();
+
+                if (!await db.Categories.AnyAsync())
+                {
+                    db.Categories.AddRange(
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Appetizer", Type = CategoryType.Appetizer },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Starter", Type = CategoryType.Starter },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Soup", Type = CategoryType.Soup },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Salad", Type = CategoryType.Salad },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Main Course", Type = CategoryType.MainCourse },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Side Dish", Type = CategoryType.SideDish },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Dessert", Type = CategoryType.Dessert },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Pastry", Type = CategoryType.Pastry },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Bread", Type = CategoryType.Bread },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Snack", Type = CategoryType.Snack },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Beverage", Type = CategoryType.Beverage },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Sauce", Type = CategoryType.Sauce },
+                    new Category { CategoryId = Guid.NewGuid(), Name = "Breakfast", Type = CategoryType.Breakfast }
+                    );
+                    await db.SaveChangesAsync();
+                }
+            }
+
+            await app.RunAsync();
         }
     }
 }

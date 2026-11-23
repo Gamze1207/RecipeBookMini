@@ -29,8 +29,26 @@ namespace RecipeBookMini.Services
                 PreparationMethod = preparationMethod,
                 PreparationTimeMinutes = preparationTimeMinutes,
                 CategoryId = categoryId,
-                CategoryTypes = categoryTypes ?? new List<CategoryType>()
+                CategoryTypes = categoryTypes ?? new List<CategoryType>(),
+                Ingredients = new List<Ingredient>()
             };
+
+            if (!string.IsNullOrWhiteSpace(products))
+            {
+                var ingredientNames = products
+                    .Split(new[] { ',', ';', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(p => p.Trim())
+                    .Where(p => !string.IsNullOrWhiteSpace(p))
+                    .Distinct(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var ingredientName in ingredientNames)
+                {
+                    recipe.Ingredients.Add(new Ingredient
+                    {
+                        Name = ingredientName
+                    });
+                }
+            }
 
             _db.Recipes.Add(recipe);
             await _db.SaveChangesAsync();
