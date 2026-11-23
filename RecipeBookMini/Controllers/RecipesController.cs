@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using RecipeBookMini.Data.Enums;
 using RecipeBookMini.Services.Interfaces;
+using RecipeBookMini.ViewModels.Recipes;
 
 namespace RecipeBookMini.Controllers
 {
@@ -14,14 +15,21 @@ namespace RecipeBookMini.Controllers
             _recipeService = recipeService;
         }
 
-        public async Task<IActionResult> Index(string searchTerm, CategoryType? categoryFilter)
+        public async Task<IActionResult> Index(string? searchTerm, CategoryType? categoryFilter)
         {
             var recipes = await _recipeService.GetAllAsync(searchTerm, categoryFilter);
+
+            var viewModel = new RecipesIndexViewModel
+            {
+                Recipes = recipes,
+                SearchTerm = searchTerm,
+                CategoryFilter = categoryFilter
+            };
 
             ViewData["SearchTerm"] = searchTerm;
             ViewData["CategoryFilter"] = categoryFilter;
 
-            return View(recipes);
+            return View(viewModel);
         }
 
         public async Task<IActionResult> Create()
