@@ -1,4 +1,5 @@
-﻿using System;
+﻿using RecipeBookMini.Data.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,6 +14,6 @@ namespace RecipeBookMini.Services.DTOs.Recipes
         public string CategoryName { get; set; } = string.Empty;
         public int PreparationTimeMinutes { get; set; }
         public List<string> Ingredients { get; set; } = new();
-        public List<string> CategoryTypes { get; set; } = new();
+        public List<CategoryType> CategoryTypes { get; set; } = new();
     }
 }

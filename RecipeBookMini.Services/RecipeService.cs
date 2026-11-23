@@ -73,7 +73,7 @@ namespace RecipeBookMini.Services
                     r.CategoryTypes.Contains(categoryFilter.Value));
             }
 
-            return await query
+            var recipes = await query
                 .OrderBy(r => r.Name)
                 .Select(r => new RecipeListDto
                 {
@@ -82,9 +82,11 @@ namespace RecipeBookMini.Services
                     CategoryName = r.Category != null ? r.Category.Name : string.Empty,
                     PreparationTimeMinutes = r.PreparationTimeMinutes,
                     Ingredients = r.Ingredients.Select(i => i.Name).ToList(),
-                    CategoryTypes = r.CategoryTypes.Select(ct => ct.ToString()).ToList()
+                    CategoryTypes = r.CategoryTypes.ToList()
                 })
                 .ToListAsync();
+
+            return recipes;
         }
 
         public async Task<List<Category>> GetAllCategoriesAsync()
