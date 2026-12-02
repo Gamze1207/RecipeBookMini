@@ -21,22 +21,22 @@ namespace RecipeBookMini.Services
             _db = context;
         }
 
-        public async Task CreateAsync(string name, string products, string preparationMethod, int preparationTimeMinutes, Guid categoryId, List<CategoryType> categoryTypes)
+        public async Task CreateAsync(RecipesCreateDto dto)
         {
             var recipe = new Recipe
             {
                 RecipeId = Guid.NewGuid(),
-                Name = name,
-                PreparationMethod = preparationMethod,
-                PreparationTimeMinutes = preparationTimeMinutes,
-                CategoryId = categoryId,
-                CategoryTypes = categoryTypes ?? new List<CategoryType>(),
+                Name = dto.Name.Trim(),
+                PreparationMethod = dto.PreparationMethod.Trim(),
+                PreparationTimeMinutes = dto.PreparationTimeMinutes,
+                CategoryId = dto.CategoryId,
+                CategoryTypes = dto.CategoryTypes ?? new List<CategoryType>(),
                 Ingredients = new List<Ingredient>()
             };
 
-            if (!string.IsNullOrWhiteSpace(products))
+            if (!string.IsNullOrWhiteSpace(dto.Ingredients))
             {
-                var ingredientNames = products
+                var ingredientNames = dto.Ingredients
                     .Split(new[] { ',', ';', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
                     .Select(p => p.Trim())
                     .Where(p => !string.IsNullOrWhiteSpace(p))
@@ -55,7 +55,7 @@ namespace RecipeBookMini.Services
             await _db.SaveChangesAsync();
         }
 
-        public async Task<List<RecipeListDto>> GetAllAsync(string? searchTerm = null, CategoryType? categoryFilter = null)
+        public async Task<List<RecipesIndexDto>> GetAllAsync(string? searchTerm = null, CategoryType? categoryFilter = null)
         {
             var query = _db.Recipes
                 .AsNoTracking()
@@ -73,9 +73,9 @@ namespace RecipeBookMini.Services
                     r.CategoryTypes.Contains(categoryFilter.Value));
             }
 
-            var recipes = await query
+            return await query
                 .OrderBy(r => r.Name)
-                .Select(r => new RecipeListDto
+                .Select(r => new RecipesIndexDto
                 {
                     RecipeId = r.RecipeId,
                     Name = r.Name,
@@ -85,13 +85,23 @@ namespace RecipeBookMini.Services
                     CategoryTypes = r.CategoryTypes.ToList()
                 })
                 .ToListAsync();
-
-            return recipes;
         }
 
         public async Task<List<Category>> GetAllCategoriesAsync()
         {
             return await _db.Categories.OrderBy(c => c.Name).ToListAsync();
+        }
+
+        public Task<bool> RecipeIdExistsAsync(Guid recipeId)
+        {
+            if (recipeId == Guid.Empty)
+            {
+                return Task.FromResult(false);
+            }
+
+            return _db.Recipes
+                .AsNoTracking()
+                .AnyAsync(r => r.RecipeId == recipeId);
         }
     }
 }

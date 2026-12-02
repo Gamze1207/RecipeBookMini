@@ -1,6 +1,6 @@
 ﻿using RecipeBookMini.Data.Enums;
 using RecipeBookMini.Services.DTOs.Recipes;
-namespace RecipeBookMini.ViewModels.Recipes
+namespace RecipeBookMini.Models.ViewModels.Recipes
 {
     public class RecipesIndexViewModel
     {

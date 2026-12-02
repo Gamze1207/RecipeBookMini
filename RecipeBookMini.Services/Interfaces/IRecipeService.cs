@@ -11,8 +11,9 @@ namespace RecipeBookMini.Services.Interfaces
 {
     public interface IRecipeService
     {
-        Task<List<RecipeListDto>> GetAllAsync(string? searchTerm = null, CategoryType? categoryFilter = null);
-        Task CreateAsync(string name, string products, string preparationMethod, int preparationTimeMinutes, Guid categoryId, List<CategoryType> categoryTypes);
+        Task<List<RecipesIndexDto>> GetAllAsync(string? searchTerm = null, CategoryType? categoryFilter = null);
+        Task CreateAsync(RecipesCreateDto dto);
         Task<List<Category>> GetAllCategoriesAsync();
+        Task<bool> RecipeIdExistsAsync(Guid recipeId);
     }
 }
