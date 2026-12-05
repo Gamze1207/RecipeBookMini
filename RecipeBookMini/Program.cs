@@ -4,6 +4,7 @@ using RecipeBookMini.Data.Entities;
 using RecipeBookMini.Data.Enums;
 using RecipeBookMini.Services;
 using RecipeBookMini.Services.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 
 namespace RecipeBookMini
 {
@@ -17,7 +18,10 @@ namespace RecipeBookMini
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+            });
 
             // Register the RecipeService
             builder.Services.AddScoped<IRecipeService, RecipeService>();
