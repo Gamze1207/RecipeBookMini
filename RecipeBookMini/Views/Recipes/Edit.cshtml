@@ -1,0 +1,56 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@using RecipeBookMini.Models.ViewModels.Recipes
+@model RecipesEditViewModel
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    ViewData["Title"] = "Edit Recipe";
+}
+<h2 class="mb-4">Edit Recipe</h2>
+
+<form asp-action="Edit" asp-route-id="@Model.RecipeId" method="post">
+    <input asp-for="RecipeId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId"
+                asp-items="@(Model.Categories ?? Enumerable.Empty<SelectListItem>())"
+                class="form-select">
+            <option value="">-- Select Category --</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Products" class="form-label"></label>
+        <textarea asp-for="Products" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Products" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="PreparationMethod" class="form-label"></label>
+        <textarea asp-for="PreparationMethod" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="PreparationMethod" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="PreparationTimeMinutes" class="form-label"></label>
+        <input asp-for="PreparationTimeMinutes" type="number" class="form-control" min="1" />
+        <span asp-validation-for="PreparationTimeMinutes" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary my-3">Save Changes</button>
+    <a asp-action="Index" class="btn btn-secondary my-3">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -45,6 +45,7 @@ else
                 <th>Category</th>
                 <th>Ingredients</th>
                 <th>Prep Time (min)</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -55,6 +56,13 @@ else
                     <td>@(string.IsNullOrWhiteSpace(recipe.CategoryName) ? string.Join(", ", recipe.CategoryTypes.Select(ct => ct.ToString())) : recipe.CategoryName)</td>
                     <td>@string.Join(", ", recipe.Ingredients)</td>
                     <td>@recipe.PreparationTimeMinutes min</td>
+                    <td class="d-flex gap-2">
+                        <a asp-action="Edit" asp-route-id="@recipe.RecipeId" class="btn btn-sm btn-warning">Update</a>
+
+                        <form asp-action="Delete" asp-route-id="@recipe.RecipeId" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
                 </tr>
             }
         </tbody>

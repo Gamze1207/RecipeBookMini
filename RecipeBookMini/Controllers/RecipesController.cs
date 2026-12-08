@@ -81,5 +81,79 @@ namespace RecipeBookMini.Controllers
                 })
                 .ToList();
         }
+        [HttpGet]
+        public async Task<IActionResult> Edit(Guid id)
+        {
+            var dto = await _recipeService.GetForEditAsync(id);
+            if (dto is null)
+            {
+                return NotFound();
+            }
+
+            var model = _mapper.Map<RecipesEditViewModel>(dto);
+            model.Categories = await BuildCategorySelectListAsync();
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(Guid id, RecipesEditViewModel model)
+        {
+            if (id != model.RecipeId)
+            {
+                return BadRequest();
+            }
+
+            if (model.CategoryId == Guid.Empty)
+            {
+                ModelState.AddModelError(nameof(model.CategoryId), "Полето Категория е задължително.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                model.Categories = await BuildCategorySelectListAsync();
+                return View(model);
+            }
+
+            if (!await _recipeService.RecipeIdExistsAsync(model.RecipeId))
+            {
+                return NotFound();
+            }
+
+            var dto = _mapper.Map<RecipesEditDto>(model);
+            var updated = await _recipeService.UpdateAsync(dto);
+            if (!updated)
+            {
+                return NotFound();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var dto = await _recipeService.GetForDeleteAsync(id);
+            if (dto is null)
+            {
+                return NotFound();
+            }
+
+            var model = _mapper.Map<RecipesDeleteViewModel>(dto);
+            return View(model);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
+        {
+            var deleted = await _recipeService.DeleteAsync(id);
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
