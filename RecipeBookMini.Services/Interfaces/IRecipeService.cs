@@ -15,5 +15,9 @@ namespace RecipeBookMini.Services.Interfaces
         Task CreateAsync(RecipesCreateDto dto);
         Task<List<Category>> GetAllCategoriesAsync();
         Task<bool> RecipeIdExistsAsync(Guid recipeId);
+        Task<RecipesEditDto?> GetForEditAsync(Guid recipeId);
+        Task<bool> UpdateAsync(RecipesEditDto dto);
+        Task<RecipesDeleteDto?> GetForDeleteAsync(Guid recipeId);
+        Task<bool> DeleteAsync(Guid recipeId);
     }
 }
