@@ -9,8 +9,9 @@ namespace RecipeBookMini.Mappings
     {
         public WebProfile()
         {
-            CreateMap<RecipesCreateDto, RecipesCreateViewModel>()
-                .ReverseMap();
+            CreateMap<RecipesCreateDto, RecipesCreateViewModel>().ReverseMap();
+            CreateMap<RecipesEditDto, RecipesEditViewModel>().ReverseMap();
+            CreateMap<RecipesDeleteDto, RecipesDeleteViewModel>();
         }
     }
 }
