@@ -1,10 +1,11 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using RecipeBookMini.Data;
 using RecipeBookMini.Data.Entities;
 using RecipeBookMini.Data.Enums;
 using RecipeBookMini.Services;
 using RecipeBookMini.Services.Interfaces;
-using Microsoft.AspNetCore.Mvc;
 
 namespace RecipeBookMini
 {
@@ -25,6 +26,12 @@ namespace RecipeBookMini
 
             // Register the RecipeService
             builder.Services.AddScoped<IRecipeService, RecipeService>();
+
+            // Register AutoMapper
+            builder.Services.AddAutoMapper(cfg =>
+            {
+                cfg.AddMaps(typeof(Program).Assembly);
+            });
 
             var app = builder.Build();
 
