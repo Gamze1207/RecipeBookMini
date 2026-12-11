@@ -45,7 +45,10 @@ else
                 <th>Category</th>
                 <th>Ingredients</th>
                 <th>Prep Time (min)</th>
-                <th>Actions</th>
+                @if (User.IsInRole("Chef"))
+                {
+                    <th>Actions</th>
+                }
             </tr>
         </thead>
         <tbody>
@@ -56,22 +59,48 @@ else
                     <td>@(string.IsNullOrWhiteSpace(recipe.CategoryName) ? string.Join(", ", recipe.CategoryTypes.Select(ct => ct.ToString())) : recipe.CategoryName)</td>
                     <td>@string.Join(", ", recipe.Ingredients)</td>
                     <td>@recipe.PreparationTimeMinutes min</td>
-                    <td class="d-flex gap-2">
-                        <a asp-action="Edit"
-                            asp-route-id="@recipe.RecipeId"
-                            class="btn btn-sm btn-warning"
-                            onclick="return confirm('Are you sure you want to do update?');">Update</a>
+                    @if (User.IsInRole("Chef"))
+                    {
+                        <td class="d-flex gap-2">
+                            <a asp-controller="Recipes"
+                               asp-action="Edit"
+                               asp-route-id="@recipe.RecipeId"
+                               class="btn btn-sm btn-outline-primary"
+                               onclick="return confirm('Are you sure you want to do update?');">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                            </a>
 
-                        <form asp-action="Delete"
-                            asp-route-id="@recipe.RecipeId"
-                            method="post"
-                            class="d-inline"
-                            onsubmit="return confirm('Are you sure you want to do delete?');">
-                           <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                        </form>
-                    </td>
+                            <form asp-controller="Recipes"
+                                  asp-action="Delete"
+                                  asp-route-id="@recipe.RecipeId"
+                                  method="post"
+                                  class="d-inline del-form">
+                                <button type="submit" class="btn btn-sm btn-outline-danger del">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </form>
+                        </td>
+                    }
                 </tr>
             }
         </tbody>
     </table>
+}
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/fe08fc085d.js" crossorigin="anonymous"></script>
+    <script>
+        const delButtons = document.querySelectorAll('.del');
+        delButtons.forEach((delButton) => {
+            delButton.addEventListener('click', (event) => {
+                event.preventDefault();
+                if (confirm('Сигурни ли сте, че искате да изтриете рецептата?')) {
+                    const form = delButton.closest('form');
+                    if (form) {
+                        form.submit();
+                    }
+                }
+            });
+        });
+    </script>
 }
