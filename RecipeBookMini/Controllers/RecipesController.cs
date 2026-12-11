@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ using RecipeBookMini.Services.Interfaces;
 
 namespace RecipeBookMini.Controllers
 {
+    [Authorize(Roles = "Chef")]
     public class RecipesController : Controller
     {
         private readonly IRecipeService _recipeService;
@@ -20,6 +22,8 @@ namespace RecipeBookMini.Controllers
             _mapper = mapper;
         }
 
+        [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> Index(string? searchTerm, CategoryType? categoryFilter)
         {
             var recipes = await _recipeService.GetAllAsync(searchTerm, categoryFilter);
@@ -37,6 +41,7 @@ namespace RecipeBookMini.Controllers
             return View(viewModel);
         }
 
+        [HttpGet]
         public async Task<IActionResult> Create()
         {
             var model = new RecipesCreateViewModel
@@ -82,6 +87,7 @@ namespace RecipeBookMini.Controllers
                 .ToList();
         }
         [HttpGet]
+        [Authorize(Roles = "Chef")]
         public async Task<IActionResult> Edit(Guid id)
         {
             var dto = await _recipeService.GetForEditAsync(id);
@@ -96,6 +102,7 @@ namespace RecipeBookMini.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Chef")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Guid id, RecipesEditViewModel model)
         {
@@ -131,6 +138,7 @@ namespace RecipeBookMini.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Chef")]
         public async Task<IActionResult> Delete(Guid id)
         {
             var dto = await _recipeService.GetForDeleteAsync(id);
@@ -144,6 +152,7 @@ namespace RecipeBookMini.Controllers
         }
 
         [HttpPost, ActionName("Delete")]
+        [Authorize(Roles = "Chef")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(Guid id)
         {

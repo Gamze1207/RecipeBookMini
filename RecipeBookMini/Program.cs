@@ -6,6 +6,7 @@ using RecipeBookMini.Data.Entities;
 using RecipeBookMini.Data.Enums;
 using RecipeBookMini.Services;
 using RecipeBookMini.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 
 namespace RecipeBookMini
 {
@@ -17,6 +18,8 @@ namespace RecipeBookMini
 
             builder.Services.AddDbContext<RecipeDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<RecipeDbContext>();
 
             // Add services to the container.
             builder.Services.AddControllersWithViews(options =>
